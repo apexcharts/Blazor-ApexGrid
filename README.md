@@ -383,8 +383,10 @@ deployed at
 This wrapper bundles [apex-grid](https://www.npmjs.com/package/apex-grid), which is offered
 under the ApexCharts dual-license model: a Community License at no cost for individuals,
 non-profits, educators and organizations under $2M USD in annual revenue, operating budget or
-funding, and a paid Commercial or OEM license at or above that. Embedding the grid in a product
-or platform used by other people needs the OEM License whatever your size. See
+funding, and a paid Commercial or OEM license at or above that. Shipping the grid inside a
+product you distribute to customers, or a hosted product whose purpose is letting users build
+their own grids or dashboards, needs the OEM License whatever your size. Using the sorting,
+filtering and other grid features your developers enabled does not. See
 [LICENSE.md](https://github.com/apexcharts/Blazor-ApexGrid/blob/main/LICENSE.md) for the full terms.
 
 Built on top of [apex-grid](https://www.npmjs.com/package/apex-grid) v5.0.0.

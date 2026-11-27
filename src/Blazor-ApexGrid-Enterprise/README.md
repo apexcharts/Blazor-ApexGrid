@@ -230,8 +230,10 @@ versions, rather than run on one it was not built for.
 
 ApexGrid Enterprise is a commercial product, included in the **Premium** plan and above. There is
 no free tier: the $2M threshold that makes some Apex products free does not apply, and a Premium
-license is required whatever your financial resources. Redistribution inside a product or
-platform used by other people needs the OEM License. See
+license is required whatever your financial resources. Shipping it inside a product you distribute to
+customers, or a hosted product whose purpose is letting users build their own grids or dashboards,
+needs the OEM License. Using the sorting, filtering and other grid features your developers enabled
+does not. See
 [LICENSE.md](https://github.com/apexcharts/Blazor-ApexGrid/blob/main/src/Blazor-ApexGrid-Enterprise/LICENSE.md)
 for the full terms, and contact [sales@apexcharts.com](mailto:sales@apexcharts.com) for a license.
 
@@ -239,7 +241,7 @@ Licensing is offline: the key is checked in the browser with no network calls an
 blocked. Without a valid key (none set, one that fails its signature check, or one whose
 subscription has ended) each enterprise grid renders a trial watermark (the `license-watermark`
 part). A key that is set but cannot be used also logs a console error that says why (the key
-itself is never logged). One key works across every Apex product. Community `ApexGrid`
+itself is never logged). One key covers every Apex product your plan includes. Community `ApexGrid`
 components on the same page are not affected.
 
 Built on [apex-grid-enterprise](https://www.npmjs.com/package/apex-grid-enterprise) v0.10.0 and
