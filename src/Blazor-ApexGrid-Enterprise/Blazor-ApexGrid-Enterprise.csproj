@@ -25,7 +25,7 @@
     <AssemblyVersion>0.2.0.0</AssemblyVersion>
     <FileVersion>0.2.0.0</FileVersion>
     <PackageReleaseNotes>
-      0.1.0 First release. Bundles apex-grid-enterprise 0.10.0 and reuses the apex-grid 5.0.0 core and Lit from Blazor-ApexGrid 1.3.0, so a page with both packages holds one core. ApexGridEnterprise&lt;TItem&gt; extends ApexGrid&lt;TItem&gt; with GroupBy and GroupingOptions, Aggregations, TotalRow, Pivot, RangeSelection, ContextMenu (custom items raise OnContextMenuItemClick) and XLSX export, plus OnRangeChanged and OnGroupExpanded. The license key and the feature modules are set once with AddApexGridEnterprise or ApexGridEnterprise.SetLicense. Not yet modelled: the server-side and infinite row models, master/detail, formulas, integrated charts, the AI toolkit and the six companion elements.
+      0.2.0 Bundles apex-grid-enterprise 0.12.0 (0.1.0 bundled 0.10.0) on the apex-grid 5.4.0 core from Blazor-ApexGrid 1.4.0, and depends on Blazor-ApexGrid [1.4.0, 1.5.0). The license key set with AddApexGridEnterprise or ApexGridEnterprise.SetLicense is page-wide: it also covers the community grids, and a key set on Blazor-ApexGrid covers the enterprise grids; a page with both packages applies it once. From apex-grid-enterprise 0.12.0: touch range selection (press and hold a cell), range selection follows keyboard navigation, pivot exports keep their spanning headers, and the trial watermark stays until a Premium (or higher) key is set, not any valid key. Not yet modelled: the server-side and infinite row models, master/detail, formulas, integrated charts, the AI toolkit and the six companion elements.
     </PackageReleaseNotes>
   </PropertyGroup>
 
