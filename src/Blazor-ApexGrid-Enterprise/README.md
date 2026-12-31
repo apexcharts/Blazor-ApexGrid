@@ -229,7 +229,7 @@ versions, rather than run on one it was not built for.
 ## Licensing
 
 ApexGrid Enterprise is a commercial product, included in the **Premium** plan and above. There is
-no free tier: the $2M threshold that makes some Apex products free does not apply, and a Premium
+no free tier: the Community threshold that makes some Apex products free does not apply, and a Premium
 license is required whatever your financial resources. Shipping it inside a product you distribute to
 customers, or a hosted product whose purpose is letting users build their own grids or dashboards,
 needs the OEM License. Using the sorting, filtering and other grid features your developers enabled

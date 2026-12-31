@@ -381,9 +381,10 @@ deployed at
 ## License
 
 This wrapper bundles [apex-grid](https://www.npmjs.com/package/apex-grid), which is offered
-under the ApexCharts dual-license model: a Community License at no cost for individuals,
-non-profits, educators and organizations under $2M USD in annual revenue, operating budget or
-funding, and a paid Commercial or OEM license at or above that. Shipping the grid inside a
+under the ApexCharts dual-license model: a Community License at no cost for individuals and
+for organizations, non-profits and educators included, under $1M USD in annual revenue,
+operating budget, funding or equivalent financial resources (from February 1, 2027, for every
+version; $2M USD until January 31, 2027), and a paid Commercial or OEM license at or above that. Shipping the grid inside a
 product you distribute to customers, or a hosted product whose purpose is letting users build
 their own grids or dashboards, needs the OEM License whatever your size. Using the sorting,
 filtering and other grid features your developers enabled does not. See
