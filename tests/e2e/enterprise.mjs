@@ -27,7 +27,8 @@
 // 5. The license key, through the real AddApexGridEnterprise path (appsettings.json routed). A
 //    valid key is minted with a throwaway ECDSA P-256 key whose public half replaces the signing
 //    key in the served enterprise bundle; it removes the watermark. An invalid and an expired key
-//    keep it, log a console error, and never echo the key.
+//    keep it, log a console error once (also on a page with a community grid beside it), and
+//    never echo the key. The key is page-wide: on a page with only community grids, they apply it.
 //
 // Usage:
 //   BASE_URL=http://localhost:5186 node enterprise.mjs
@@ -85,7 +86,9 @@ function instrumentDefine() {
 }
 
 // settings: served as the sample's appsettings.json (read by Program.cs into
-// AddApexGridEnterprise). signingKeySpki: replaces the license signing key in the enterprise bundle.
+// AddApexGridEnterprise). signingKeySpki: replaces the license signing key in the enterprise bundle
+// and in Blazor-ApexGrid's core bundle (each carries apex-commons, and the key is page-wide, so a
+// community grid that applies it first validates it with the core bundle's copy).
 async function openPage(path, { settings, signingKeySpki } = {}) {
   const page = await browser.newPage({ viewport: { width: 1100, height: 900 }, acceptDownloads: true });
   await page.addInitScript(instrumentDefine);
@@ -98,14 +101,15 @@ async function openPage(path, { settings, signingKeySpki } = {}) {
       route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(settings) })
     );
   if (signingKeySpki)
-    await page.route("**/apex-grid-enterprise.bundle.js*", async (route) => {
-      const response = await route.fetch();
-      const source = await response.text();
-      const keys = source.match(/publicKeysSpki=\[[^\]]*\]/g) ?? [];
-      if (keys.length !== 1) failures.push(`expected one license signing key in the bundle, found ${keys.length}`);
-      const body = source.replace(/publicKeysSpki=\[[^\]]*\]/, `publicKeysSpki=[${JSON.stringify(signingKeySpki)}]`);
-      await route.fulfill({ response, body });
-    });
+    for (const bundle of ["apex-grid-enterprise.bundle.js", "apex-grid.bundle.js"])
+      await page.route(`**/${bundle}*`, async (route) => {
+        const response = await route.fetch();
+        const source = await response.text();
+        const keys = source.match(/publicKeysSpki=\[[^\]]*\]/g) ?? [];
+        if (keys.length !== 1) failures.push(`expected one license signing key in ${bundle}, found ${keys.length}`);
+        const body = source.replace(/publicKeysSpki=\[[^\]]*\]/, `publicKeysSpki=[${JSON.stringify(signingKeySpki)}]`);
+        await route.fulfill({ response, body });
+      });
   const errors = [];
   const consoleLog = [];
   page.on("console", (m) => {
@@ -609,6 +613,8 @@ const menuItemTexts = (page) => page.locator(".apex-grid-context-menu [role=menu
     { label: "valid key", key: valid, path: "/enterprise", grids: 3, watermark: false },
     { label: "valid key, mixed page", key: valid, path: "/mixed", grids: 1, watermark: false },
     { label: "invalid key", key: "APEX-notavalidlicensekey", path: "/enterprise", grids: 3, watermark: true },
+    // a community and an enterprise grid both pass the key: it is applied (and reported) once
+    { label: "invalid key, mixed page", key: "APEX-notavalidlicensekey", path: "/mixed", grids: 1, watermark: true },
     { label: "expired key", key: await mint("2021-01-01"), path: "/enterprise", grids: 3, watermark: true },
   ];
   for (const c of cases) {
@@ -635,6 +641,26 @@ const menuItemTexts = (page) => page.locator(".apex-grid-context-menu [role=menu
           ", key not logged"
       );
     checkErrors(`license ${c.label}`, otherErrors);
+    await page.close();
+  }
+
+  // A page with only community grids: the key set with AddApexGridEnterprise is page-wide, so
+  // Blazor-ApexGrid's own grids apply it too (apex-grid then logs no keyless console line).
+  {
+    const { page, errors } = await openPage("/", {
+      settings: { ApexGrid: { LicenseKey: valid } },
+      signingKeySpki: spki,
+    });
+    await page.waitForSelector("apex-grid", { timeout: 90000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    const state = await page.evaluate(() => {
+      const s = globalThis.__apex_license_v1__;
+      return { enterprise: !!document.querySelector("apex-grid-enterprise"), key: s?.key ?? null };
+    });
+    if (state.enterprise) failures.push("[license community page] expected no enterprise grid on /");
+    else if (state.key !== valid) failures.push("[license community page] the page-wide key was not set by a community grid");
+    else console.log("[license] community-only page: the community grid applied the page-wide key");
+    checkErrors("license community page", errors);
     await page.close();
   }
 }
