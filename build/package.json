@@ -9,8 +9,8 @@
     "bundle:enterprise": "node bundle-enterprise.mjs"
   },
   "devDependencies": {
-    "apex-grid": "5.0.0",
-    "apex-grid-enterprise": "0.10.0",
+    "apex-grid": "5.4.0",
+    "apex-grid-enterprise": "0.12.0",
     "esbuild": "^0.24.0"
   }
 }

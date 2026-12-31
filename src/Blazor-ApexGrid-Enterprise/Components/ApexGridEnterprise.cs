@@ -32,7 +32,7 @@ public class ApexGridEnterprise<TItem> : ApexGrid<TItem>
     protected override string ElementTagName => "apex-grid-enterprise";
 
     /// <inheritdoc />
-    protected override string ModulePath => "./_content/Blazor-ApexGrid-Enterprise/js/blazor-apexgrid-enterprise.js?ver=0.1.0";
+    protected override string ModulePath => "./_content/Blazor-ApexGrid-Enterprise/js/blazor-apexgrid-enterprise.js?ver=0.2.0";
 
     /// <summary>
     /// The columns to group rows by, outermost first, by camelCase key (apex-grid-enterprise

@@ -390,4 +390,4 @@ their own grids or dashboards, needs the OEM License whatever your size. Using t
 filtering and other grid features your developers enabled does not. See
 [LICENSE.md](https://github.com/apexcharts/Blazor-ApexGrid/blob/main/LICENSE.md) for the full terms.
 
-Built on top of [apex-grid](https://www.npmjs.com/package/apex-grid) v5.0.0.
+Built on top of [apex-grid](https://www.npmjs.com/package/apex-grid) v5.4.0.
