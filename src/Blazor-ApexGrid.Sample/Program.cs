@@ -7,9 +7,10 @@ var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
 
-// Blazor-ApexGrid-Enterprise: the license key for the enterprise grids (none in
-// wwwroot/appsettings.json, so they render the trial watermark), and the feature modules: all of
-// them, unless ApexGrid:Modules names a subset such as "Grouping, Aggregation".
+// Blazor-ApexGrid-Enterprise: the license key (none in wwwroot/appsettings.json, so the enterprise
+// grids render the trial watermark; the key is page-wide, so the community grids apply it too),
+// and the feature modules: all of them, unless ApexGrid:Modules names a subset such as
+// "Grouping, Aggregation". A community-only app sets the key with builder.Services.AddApexGrid.
 builder.Services.AddApexGridEnterprise(options =>
 {
     options.LicenseKey = builder.Configuration["ApexGrid:LicenseKey"];

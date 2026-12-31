@@ -378,16 +378,36 @@ deployed at
 <https://apexcharts.github.io/Blazor-ApexGrid/>. Source is under
 [`src/Blazor-ApexGrid.Sample`](https://github.com/apexcharts/Blazor-ApexGrid/tree/main/src/Blazor-ApexGrid.Sample).
 
+## License key
+
+The grid needs no license key, and nothing on the page changes without one. To set one (the same
+ApexCharts key every Apex product on the page reads), do it once in `Program.cs`, before the first
+grid renders:
+
+```csharp
+builder.Services.AddApexGrid(options =>
+{
+    options.LicenseKey = builder.Configuration["ApexGrid:LicenseKey"];
+});
+// or: ApexGrid.SetLicense(key);   (using Blazor_ApexGrid;)
+```
+
+Without a key, a grid on a production host (never localhost) logs one console line pointing at
+the Community key, free for individuals and small organizations:
+<https://apexcharts.com/community-key/>. Any license key silences it. The key is page-wide, so
+Blazor-ApexGrid-Enterprise grids read the same one (and a key set with `AddApexGridEnterprise`
+covers the community grids too).
+
 ## License
 
 This wrapper bundles [apex-grid](https://www.npmjs.com/package/apex-grid), which is offered
 under the ApexCharts dual-license model: a Community License at no cost for individuals and
 for organizations, non-profits and educators included, under $1M USD in annual revenue,
 operating budget, funding or equivalent financial resources (from February 1, 2027, for every
-version; $2M USD until January 31, 2027), and a paid Commercial or OEM license at or above that. Shipping the grid inside a
-product you distribute to customers, or a hosted product whose purpose is letting users build
-their own grids or dashboards, needs the OEM License whatever your size. Using the sorting,
-filtering and other grid features your developers enabled does not. See
-[LICENSE.md](https://github.com/apexcharts/Blazor-ApexGrid/blob/main/LICENSE.md) for the full terms.
+version; $2M USD until January 31, 2027), and a paid Commercial or OEM license at or above
+that. Shipping the grid inside a product you distribute to customers, or a hosted product whose
+purpose is letting users build their own grids or dashboards, needs the OEM License whatever
+your size. Using the sorting, filtering and other grid features your developers enabled does
+not. See [LICENSE.md](https://github.com/apexcharts/Blazor-ApexGrid/blob/main/LICENSE.md) for the full terms.
 
 Built on top of [apex-grid](https://www.npmjs.com/package/apex-grid) v5.4.0.

@@ -35,7 +35,11 @@ const MODULES = {
   contextMenu: contextMenuModule,
 };
 
-let appliedLicense = null;
+// The license key is page-wide and Blazor-ApexGrid's module keeps the record of the key applied, so
+// a key that a community grid already set is not set again. From here on it applies keys with
+// ApexGridEnterprise.setLicense, which sets the same page-wide key and also refreshes the
+// enterprise grids' trial watermark.
+base.useLicenseSetter((key) => ApexGridEnterprise.setLicense(key));
 
 // Opts into the selected feature modules, registers <apex-grid-enterprise>, and applies the license
 // key. Called by each enterprise grid before its first init. use() has to run before the element
@@ -47,10 +51,7 @@ export function configure(moduleIds, licenseKey) {
   const modules = ids.map((id) => MODULES[id]).filter(Boolean);
   if (modules.length) ApexGridEnterprise.use(...modules);
   ApexGridEnterprise.register(); // registers <apex-grid> first if needed; a second call is a no-op
-  if (licenseKey && licenseKey !== appliedLicense) {
-    appliedLicense = licenseKey;
-    ApexGridEnterprise.setLicense(licenseKey);
-  }
+  base.setLicense(licenseKey);
 }
 
 // per grid: the element, the .NET reference, the config last applied (by key, as JSON) and the

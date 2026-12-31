@@ -59,8 +59,8 @@ public class ApexGridEnterpriseOptions
 /// Licensing is offline: there are no network calls and nothing is blocked. Without a valid key
 /// (none set, a key that fails its signature check, or one whose subscription has ended) each
 /// enterprise grid renders the trial watermark; a key that is set but cannot be used also logs a
-/// console error that says why. Community <c>ApexGrid</c> components on the same page are not
-/// affected.
+/// console error that says why. Community <c>ApexGrid</c> components on the same page never show
+/// the watermark; the key is page-wide, so it covers them too.
 /// </para>
 /// </remarks>
 public static class ApexGridEnterprise
@@ -71,14 +71,23 @@ public static class ApexGridEnterprise
     /// <summary>The feature modules the grids opt into. Default: all of them.</summary>
     public static ApexGridEnterpriseModules Modules { get; private set; } = ApexGridEnterpriseModules.All;
 
-    /// <summary>Sets the license key that removes the trial watermark. Call it in Program.cs.</summary>
+    /// <summary>
+    /// Sets the license key that removes the trial watermark. Call it in Program.cs. The key is
+    /// page-wide, so it is also Blazor-ApexGrid's key (<c>Blazor_ApexGrid.ApexGrid.SetLicense</c>)
+    /// for the community grids; the page applies it once.
+    /// </summary>
     /// <example>
     /// <code>
     /// // in Program.cs
     /// ApexGridEnterprise.SetLicense(builder.Configuration["ApexGrid:LicenseKey"]);
     /// </code>
     /// </example>
-    public static void SetLicense(string? key) => LicenseKey = string.IsNullOrWhiteSpace(key) ? null : key.Trim();
+    public static void SetLicense(string? key)
+    {
+        LicenseKey = string.IsNullOrWhiteSpace(key) ? null : key.Trim();
+        // a missing key here never clears one the app gave Blazor-ApexGrid directly
+        if (LicenseKey is not null) Blazor_ApexGrid.ApexGrid.SetLicense(LicenseKey);
+    }
 
     /// <summary>
     /// Selects the feature modules the grids opt into. Modules are registered with the element when

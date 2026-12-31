@@ -242,7 +242,9 @@ blocked. Without a valid key (none set, one that fails its signature check, or o
 subscription has ended) each enterprise grid renders a trial watermark (the `license-watermark`
 part). A key that is set but cannot be used also logs a console error that says why (the key
 itself is never logged). One key covers every Apex product your plan includes. Community `ApexGrid`
-components on the same page are not affected.
+components on the same page never show the watermark. The key is page-wide: the key set here also
+covers them (it silences the keyless console line apex-grid logs on production hosts), and one
+set with Blazor-ApexGrid's `AddApexGrid` or `ApexGrid.SetLicense` covers the enterprise grids.
 
 Built on [apex-grid-enterprise](https://www.npmjs.com/package/apex-grid-enterprise) v0.12.0 and
 the apex-grid v5.4.0 core from Blazor-ApexGrid 1.4.0.

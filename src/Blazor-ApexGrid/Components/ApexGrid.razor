@@ -22,6 +22,7 @@
     private bool _initialized;
     private string? _lastDataHash;
     private string? _lastPaginationJson;
+    private string? _appliedLicense;
 
     /// <summary>
     /// The custom element this component renders and waits for. Override it in a component that
@@ -226,6 +227,15 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        // The app's license key goes to the interop before the first init, so it is set before the
+        // grid connects. The interop applies a key once per page (a changed key again).
+        var license = Blazor_ApexGrid.ApexGrid.LicenseKey;
+        if (license is not null && license != _appliedLicense)
+        {
+            _appliedLicense = license;
+            await ApplyLicenseAsync(await GetModuleAsync(), license);
+        }
+
         if (firstRender)
         {
             var module = await GetModuleAsync();
@@ -271,6 +281,20 @@
         catch (JSException ex)
         {
             Console.WriteLine($"Blazor-ApexGrid: the Ignite UI add-on was not loaded: {ex.Message}");
+        }
+    }
+
+    // A module from a derived component (ModulePath) written before this export existed has no
+    // setLicense: log it rather than fail the render. The grid then works without the key.
+    private static async Task ApplyLicenseAsync(IJSObjectReference module, string license)
+    {
+        try
+        {
+            await module.InvokeAsync<bool>("setLicense", license);
+        }
+        catch (JSException ex)
+        {
+            Console.WriteLine($"Blazor-ApexGrid: the license key was not applied: {ex.Message}");
         }
     }
 

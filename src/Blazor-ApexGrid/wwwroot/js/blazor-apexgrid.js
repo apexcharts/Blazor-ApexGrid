@@ -9,7 +9,30 @@
 // ?ver= is this package's version: the vendored files can change in a release that keeps the
 // same apex-grid version, and the cache key has to change with them. The csproj build checks
 // that every ?ver= here and in ApexGrid.razor is the package version.
-import "./apex-grid.bundle.js?ver=1.4.0";
+import { ApexGrid } from "./apex-grid.bundle.js?ver=1.4.0";
+
+// The license key last applied on this page, and how it is applied. The key is page-wide: apex-grid
+// keeps it where every Apex product reads it, ApexGridEnterprise.setLicense included. The
+// enterprise interop module swaps in its own setter (see useLicenseSetter), so one call also
+// refreshes the enterprise grids' watermark.
+let appliedLicense = null;
+let licenseSetter = (key) => ApexGrid.setLicense(key);
+
+// Applies the license key once. Each grid passes the app's key before its first init, so it is
+// set before a grid connects and the keyless console line is not logged; the same key again is a
+// no-op, and a changed key is applied again. Returns whether it applied the key.
+export function setLicense(key) {
+  if (typeof key !== "string" || !key || key === appliedLicense) return false;
+  appliedLicense = key;
+  licenseSetter(key);
+  return true;
+}
+
+// For a wrapping interop module (Blazor-ApexGrid-Enterprise): applies every key through `setter`
+// from now on, keeping the one applied-key record so no key is set twice.
+export function useLicenseSetter(setter) {
+  if (typeof setter === "function") licenseSetter = setter;
+}
 
 // pending or settled load of the Ignite UI add-on (loaded at most once)
 let igniteUILoad = null;
