@@ -93,7 +93,11 @@ public class GridRowReorderingConfiguration
     /// <summary>Also splice the source data array in place so it reflects the new order.</summary>
     public bool? ApplyToData { get; set; }
 
-    /// <summary>Render a dedicated drag handle (true, default) rather than dragging the whole row.</summary>
+    /// <summary>
+    /// Render a dedicated drag handle (true, default) rather than dragging the whole row. With
+    /// <c>false</c>, a finger on a touch screen drags the row after a press and hold of about a
+    /// third of a second, so a quick swipe still scrolls.
+    /// </summary>
     public bool? Handle { get; set; }
 }
 

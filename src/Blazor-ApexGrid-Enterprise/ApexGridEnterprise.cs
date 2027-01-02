@@ -37,8 +37,8 @@ public enum ApexGridEnterpriseModules
 public class ApexGridEnterpriseOptions
 {
     /// <summary>
-    /// The license key (<c>APEX-...</c>). Without one the grids keep working but render a trial
-    /// watermark, which is for evaluation only.
+    /// The license key (<c>APEX-...</c>). Until a Premium (or higher) key is set the grids keep
+    /// working but render a trial watermark, which is for evaluation only.
     /// </summary>
     public string? LicenseKey { get; set; }
 
@@ -56,11 +56,13 @@ public class ApexGridEnterpriseOptions
 /// <c>&lt;apex-grid-enterprise&gt;</c> and calls <c>ApexGridEnterprise.setLicense(key)</c>; every
 /// grid that renders later applies a key that changed since.
 /// <para>
-/// Licensing is offline: there are no network calls and nothing is blocked. Without a valid key
-/// (none set, a key that fails its signature check, or one whose subscription has ended) each
-/// enterprise grid renders the trial watermark; a key that is set but cannot be used also logs a
-/// console error that says why. Community <c>ApexGrid</c> components on the same page never show
-/// the watermark; the key is page-wide, so it covers them too.
+/// Licensing is offline: there are no network calls and nothing is blocked. Each enterprise grid
+/// renders the trial watermark until a valid Premium (or higher) key is set: with no key, a key
+/// that fails its signature check or whose subscription has ended, and (from apex-grid-enterprise
+/// 0.11.1) a valid Pro or Community key, whose plan does not include ApexGrid Enterprise. A key
+/// that is set but cannot be used logs a console error that says why, and a valid key on a lower
+/// plan logs one console warning naming its plan. Community <c>ApexGrid</c> components on the same
+/// page never show the watermark; the key is page-wide, so it covers them too.
 /// </para>
 /// </remarks>
 public static class ApexGridEnterprise
@@ -72,9 +74,10 @@ public static class ApexGridEnterprise
     public static ApexGridEnterpriseModules Modules { get; private set; } = ApexGridEnterpriseModules.All;
 
     /// <summary>
-    /// Sets the license key that removes the trial watermark. Call it in Program.cs. The key is
-    /// page-wide, so it is also Blazor-ApexGrid's key (<c>Blazor_ApexGrid.ApexGrid.SetLicense</c>)
-    /// for the community grids; the page applies it once.
+    /// Sets the license key; a Premium (or higher) key removes the trial watermark. Call it in
+    /// Program.cs. The key is page-wide, so it is also Blazor-ApexGrid's key
+    /// (<c>Blazor_ApexGrid.ApexGrid.SetLicense</c>) for the community grids; the page applies it
+    /// once.
     /// </summary>
     /// <example>
     /// <code>

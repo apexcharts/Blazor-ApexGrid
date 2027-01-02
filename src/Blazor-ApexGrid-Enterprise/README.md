@@ -15,9 +15,9 @@ event works unchanged, and adds:
 - **XLSX export** with native number, boolean and date cells, as a download or as bytes.
 
 > **A commercial product.** ApexGrid Enterprise is included in the Premium plan and above, and
-> there is no free tier: a Premium license is required whatever your financial resources. Without
-> a valid license key the grid keeps working but renders a trial watermark, which is for
-> evaluation only. See [Licensing](#licensing).
+> there is no free tier: a Premium license is required whatever your financial resources. Until a
+> Premium (or higher) key is set, the grid keeps working but renders a trial watermark, which is
+> for evaluation only; a Pro or Community key does not remove it. See [Licensing](#licensing).
 
 ## Installation
 
@@ -117,7 +117,9 @@ the initial expansion (`true`, `false` or a depth).
 Methods: `GetGroupsAsync`, `ExpandGroupAsync(key)`, `CollapseGroupAsync(key)`,
 `ToggleGroupAsync(key)`, `ExpandAllGroupsAsync`, `CollapseAllGroupsAsync`, and
 `GetAggregationsAsync` for the aggregations over the whole view. `OnGroupExpanded` reports a
-toggle.
+toggle, from a click or from the keyboard: on a focused group header Enter and Space toggle it,
+ArrowRight expands and ArrowLeft collapses it (mirrored right to left), and Alt+ArrowDown /
+Alt+ArrowUp expand and collapse it. Group chevrons are not tab stops, so one Tab leaves the grid.
 
 ### Grand-total row
 
@@ -153,7 +155,16 @@ On by default: drag across cells, Shift to extend, Ctrl or Cmd to add ranges, Ct
 copy. Paste and the fill handle write only to editable columns (`Editable = true` with `Editing`
 on). `RangeSelection="false"` turns it off.
 
-`OnRangeChanged` reports the bounds and live statistics (count, sum, average, min, max);
+- **Touch.** Press and hold a cell for about a third of a second, then drag to extend the range
+  (the grid scrolls at its edges). A tap selects one cell, and a swipe scrolls without touching
+  the range.
+- **Keyboard.** The arrow keys (and Home/End, Page Up/Down, Ctrl or Cmd+Home/End) collapse the
+  range onto the new active cell, and Shift+Arrow extends it. Ranges cover body rows only: moving
+  onto a pinned row or a detail panel clears the range.
+
+`OnRangeChanged` reports the bounds and live statistics (count, sum, average, min, max). Each
+keyboard move raises it once, as a click does, which on Blazor Server is one round trip per key
+press; the event crosses the interop only while a handler is set.
 `SelectRangeAsync(from, to)`, `ClearRangeSelectionAsync`, `GetSelectionStatsAsync` and
 `GetSelectionBoundsAsync` drive it from code.
 
@@ -182,6 +193,15 @@ with the item id, the column, and for a cell the row and its index in `Data`:
 
 `ReplaceDefaultItems = true` shows only your items, and `Enabled = false` turns the menu off.
 
+On Android a long press on a cell opens the menu. With range selection on (the default) it opens
+as the finger lifts, since the same press can start a range drag. iOS has no long-press menu to
+open it. The menu works for a grid inside a modal `<dialog>` (opened with `showModal()`) or an
+open popover: it opens above the dialog, and Escape closes only the menu. Where the browser
+supports the Popover
+API, the menu sits inside an empty `[data-apex-overlay]` element rather than directly on
+`<body>`, so app CSS that styles it needs a descendant selector (`body .apex-grid-context-menu`),
+not a child combinator (`body > .apex-grid-context-menu`).
+
 ### XLSX export
 
 ```csharp
@@ -191,6 +211,12 @@ byte[] workbook = await grid.GetXlsxBytesAsync(new() { Source = GridExportSource
 
 With `ShowExport="true"` the toolbar's export menu also offers "Export XLSX", named by
 `ExportFilename`.
+
+A pivot exports one header row. Each value column is named by its pivot value first
+(`Engineering · Salary (Sum)`, or `AMER · Junior` with two pivot fields), so a spanning header on
+screen becomes part of each column's name rather than a row of its own; CSV export names them
+the same way. `GridXlsxExportOptions` has no `IncludeGroupHeaders`, so the old repeated names
+(`Salary (Sum), Salary (Sum)`) cannot be requested from C#.
 
 ### Applying changes
 
@@ -238,13 +264,16 @@ does not. See
 for the full terms, and contact [sales@apexcharts.com](mailto:sales@apexcharts.com) for a license.
 
 Licensing is offline: the key is checked in the browser with no network calls and nothing is
-blocked. Without a valid key (none set, one that fails its signature check, or one whose
-subscription has ended) each enterprise grid renders a trial watermark (the `license-watermark`
-part). A key that is set but cannot be used also logs a console error that says why (the key
-itself is never logged). One key covers every Apex product your plan includes. Community `ApexGrid`
-components on the same page never show the watermark. The key is page-wide: the key set here also
-covers them (it silences the keyless console line apex-grid logs on production hosts), and one
-set with Blazor-ApexGrid's `AddApexGrid` or `ApexGrid.SetLicense` covers the enterprise grids.
+blocked. Each enterprise grid renders a trial watermark (the `license-watermark` part) until a
+valid Premium (or higher) key is set. So it shows with no key, with one that fails its signature
+check or whose subscription has ended, and (from apex-grid-enterprise 0.11.1) with a valid Pro or
+Community key, whose plan does not include ApexGrid Enterprise. A key that is set but cannot be
+used logs a console error that says why, and a valid key on a lower plan logs one console
+warning that its plan does not include a product on the page (the key itself is never logged).
+One key covers every Apex product your plan includes. Community `ApexGrid` components on the
+same page never show the watermark. The key is page-wide: the key set here also covers them (it
+silences the keyless console line apex-grid logs on production hosts), and one set with
+Blazor-ApexGrid's `AddApexGrid` or `ApexGrid.SetLicense` covers the enterprise grids.
 
 Built on [apex-grid-enterprise](https://www.npmjs.com/package/apex-grid-enterprise) v0.12.0 and
 the apex-grid v5.4.0 core from Blazor-ApexGrid 1.4.0.

@@ -106,11 +106,20 @@
 
     /// <summary>
     /// The row field (serialized/camelCase name) holding a unique, stable id, such as <c>"id"</c>.
-    /// Every change to <see cref="Data"/> reaches the grid as new objects, so without this the grid
-    /// cannot tell a reloaded row from a new one. Set it to keep row pins and a manual row order
-    /// across data changes, and to have <see cref="GetStateAsync"/> capture selected and expanded
-    /// rows by id rather than by position.
+    /// Every change to <see cref="Data"/>, and every <see cref="RefreshAsync"/>, reaches the grid as
+    /// new objects, so without this the grid cannot tell a reloaded row from a new one. Set it to
+    /// keep row pins, a manual row order, the selection and the expanded rows across data changes,
+    /// and to have <see cref="GetStateAsync"/> capture selected and expanded rows by id rather than
+    /// by position.
     /// </summary>
+    /// <remarks>
+    /// From apex-grid 5.4.0 each data change carries the selection and the expanded rows onto the
+    /// new records. With this set, a row whose id is still present stays selected and expanded;
+    /// without it every pushed row is new, so a data change clears the selection and closes every
+    /// detail panel. Rows that leave are reported once, in <c>Removed</c>, through
+    /// <see cref="OnRowSelected"/> and <see cref="OnRowExpanded"/>, with no
+    /// <see cref="OnRowSelecting"/> or <see cref="OnRowExpanding"/> before them.
+    /// </remarks>
     [Parameter] public string? RowIdKey { get; set; }
 
     /// <summary>
@@ -361,7 +370,15 @@
         await m.InvokeVoidAsync("setData", _elementId, SerializeData());
     }
 
-    /// <summary>Sorts by the given expression(s).</summary>
+    /// <summary>Adds the given expression(s) to the current sort.</summary>
+    /// <remarks>
+    /// Each column named takes the new direction (<see cref="SortingDirection.None"/> clears it),
+    /// other sorted columns stay sorted, and a column not sorted yet comes after them. To replace
+    /// the sort, call <see cref="ClearSortAsync"/> first, or pass the whole sort to
+    /// <see cref="SetStateAsync"/>, which applies without motion. On a rendered grid the rows
+    /// animate to their new order (apex-grid 5.2 and later). Raises no <see cref="OnSorting"/> or
+    /// <see cref="OnSorted"/>.
+    /// </remarks>
     public async Task SortAsync(params GridSortExpression[] expressions)
     {
         if (!_initialized) return;
@@ -369,7 +386,11 @@
         await m.InvokeVoidAsync("sort", _elementId, GridSerializer.Serialize(expressions));
     }
 
-    /// <summary>Clears sorting (all columns, or one when a key is given).</summary>
+    /// <summary>
+    /// Clears sorting (all columns, or one when a key is given). On a rendered grid the rows animate
+    /// back to their unsorted order (apex-grid 5.2 and later). Raises no <see cref="OnSorting"/> or
+    /// <see cref="OnSorted"/>.
+    /// </summary>
     public async Task ClearSortAsync(string? key = null)
     {
         if (!_initialized) return;

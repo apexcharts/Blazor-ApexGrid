@@ -20,7 +20,9 @@ public class ApexGridOptions
 /// The grid needs no key and nothing changes on the page without one. A page with no key on a
 /// production host (never localhost or another development host) logs one console line pointing at
 /// the Community key, free for individuals and small organizations:
-/// https://apexcharts.com/community-key/. Setting any license key silences it. The key is
+/// https://apexcharts.com/community-key/. The line also says that from the next major version of
+/// apex-grid a keyless production page shows a small ApexCharts badge, which any license key
+/// (a free Community key included) removes. Setting any license key silences the line. The key is
 /// page-wide: Blazor-ApexGrid-Enterprise grids on the same page read it too.
 /// </para>
 /// </remarks>

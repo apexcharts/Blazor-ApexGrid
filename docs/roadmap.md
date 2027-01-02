@@ -4,7 +4,9 @@ Decisions and known defects for `Blazor-ApexGrid`, recorded so they survive the
 conversations that produced them. Nothing here is packed into the nupkg (only
 `README.md` and `LICENSE.md` are).
 
-Last reviewed: 2026-11-14.
+Last reviewed: 2027-01-02. Current release: Blazor-ApexGrid 1.4.0 and
+Blazor-ApexGrid-Enterprise 0.2.0 (released 2027-01-01), which bundle apex-grid
+5.4.0 and apex-grid-enterprise 0.12.0.
 
 ---
 
@@ -14,14 +16,16 @@ Last reviewed: 2026-11-14.
 parameter on this one.**
 
 **Built: Blazor-ApexGrid-Enterprise 0.1.0, with Blazor-ApexGrid 1.3.0
-(2026-11-14, not released).** What it is, and what is still open:
+(released 2026-11-14), then 0.2.0 with 1.4.0 (released 2027-01-01).** What it
+is, and what is still open:
 
 - **Where.** `src/Blazor-ApexGrid-Enterprise`, a second project in this repo
   (as Blazor-ApexCharts keeps its MAUI companion), same TFMs and package
   metadata, packed with its own `README.md` and the commercial `LICENSE.md`
   that mirrors apex-grid-enterprise's terms. It references
   `Blazor-ApexGrid` as a project, which packs as a NuGet dependency
-  bounded to one minor (`[1.3.0, 1.4.0)`: the interop builds on
+  bounded to one minor (`[1.3.0, 1.4.0)` for 0.1.0, `[1.4.0, 1.5.0)` for
+  0.2.0: the interop builds on
   Blazor-ApexGrid's internal module contract, so each Blazor-ApexGrid minor
   needs an enterprise release), and carries only its own static web assets.
   The package requires license acceptance. The enterprise publish workflow
@@ -38,7 +42,8 @@ parameter on this one.**
   package's component renders first; the browser runs the core bundle URL
   once. The enterprise bundle never names that URL, so a Blazor-ApexGrid
   update that moves its `?ver=` cannot load a second core; it checks the
-  core's version against apex-grid-enterprise's range (`^5.0.0`) instead.
+  core's version against apex-grid-enterprise's range (`^5.0.0` in 0.1.0,
+  `^5.4.0` in 0.2.0, which bundles apex-grid-enterprise 0.12.0) instead.
   `tests/e2e/enterprise.mjs` proves it for enterprise first, community
   first and both at once: `<apex-grid-enterprise>` extends the registered
   `<apex-grid>` class, one core bundle URL, each core tag defined once, one
@@ -63,6 +68,13 @@ parameter on this one.**
   `ApexGridEnterprise.SetLicense` / `UseModules`; every declarative module
   is selected by default. The first enterprise grid on a page calls
   `use()`, `register()` and `setLicense()`.
+- **Licence key on the community package (1.4.0 / 0.2.0).** apex-grid 5.4.0
+  added `ApexGrid.setLicense`, and 1.4.0 models it as
+  `builder.Services.AddApexGrid(o => o.LicenseKey = ...)` or
+  `ApexGrid.SetLicense(key)`. The key is page-wide:
+  `ApexGridEnterprise.SetLicense` forwards to `ApexGrid.SetLicense`, and the
+  enterprise interop swaps in `ApexGridEnterprise.setLicense` through
+  `useLicenseSetter`, so a page with both packages applies one key once.
 - **Deferred.** The server-side and infinite row models (the `getRows`
   callback below), the six companion elements, master/detail, formulas,
   integrated charts and the AI toolkit (its lazily loaded engine is replaced
@@ -117,13 +129,18 @@ which package it lives in.
 - A licence key surface. This package deliberately has none, because the
   Community tier is keyless; enterprise gates on `LicenseManager` from
   `apex-commons`, so the key has to be settable.
+  (Superseded in 1.4.0: this package now has `AddApexGrid` and
+  `ApexGrid.SetLicense`, because apex-grid 5.4.0 added `ApexGrid.setLicense`
+  and logs a console notice on a keyless production page. The grid still
+  works without a key. The text before this note is kept as written.)
 
 ### Prerequisite, needed regardless of this decision
 
 **Met in 1.3.0.** `apex-grid-enterprise` 0.10.0 depends on
-`apex-grid ^5.0.0` (as of 2026-11-14), and 1.3.0 vendors **5.0.0**. Keep the
-two in step: an enterprise release that needs a newer core needs this package
-bumped first. The original note follows.
+`apex-grid ^5.0.0` (as of 2026-11-14), and 1.3.0 vendors **5.0.0**. Still
+met in 1.4.0: apex-grid-enterprise 0.12.0 depends on `apex-grid ^5.4.0`, and
+1.4.0 vendors **5.4.0**. Keep the two in step: an enterprise release that
+needs a newer core needs this package bumped first. The original note follows.
 
 `apex-grid-enterprise` 0.8.0 depends on `apex-grid ^3.6.0` (as of 2026-10-31;
 it was 0.7.0 on `^3.5.0` when this was first written). We vendor **3.3.0**.
@@ -132,7 +149,7 @@ worth doing on its own merits.
 
 ### Seam to add when bumping the core
 
-**Done in 1.1.0, extended in 1.3.0** (see Built, above). The core was bundled at 3.6.0 then (5.0.0 from 1.3.0),
+**Done in 1.1.0, extended in 1.3.0** (see Built, above). The core was bundled at 3.6.0 then (5.0.0 from 1.3.0, 5.4.0 from 1.4.0),
 and `ApexGrid<TItem>` has two protected virtual members: `ElementTagName` (the
 element it renders and waits for, passed to `init` as `tagName`) and
 `ModulePath` (the interop module to import). An enterprise component overrides
@@ -171,8 +188,8 @@ Those are config-driven and reuse `GridSerializer` as it stands. Defer the two
 row models and the six companion elements to a second pass. That gets the
 most-asked analytics features out at a fraction of the cost.
 
-(0.1.0 followed this order: the declarative modules are in, and both items
-above are still open.)
+(0.1.0 followed this order, and 0.2.0 keeps it: the declarative modules are
+in, and both items above are still open.)
 
 ### Trigger
 

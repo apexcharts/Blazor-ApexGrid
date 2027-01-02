@@ -14,7 +14,7 @@ namespace Blazor_ApexGrid_Enterprise.Components;
 /// range selection, a context menu and XLSX export.
 /// </summary>
 /// <remarks>
-/// A commercial product: without a license key (see
+/// A commercial product: until a Premium (or higher) license key is set (see
 /// <see cref="Blazor_ApexGrid_Enterprise.ApexGridEnterprise.SetLicense"/>) the grid renders a trial
 /// watermark. A feature works only when its module is selected (all are by default, see
 /// <see cref="ApexGridEnterpriseModules"/>). The enterprise parameters apply on change, as
@@ -59,7 +59,9 @@ public class ApexGridEnterprise<TItem> : ApexGrid<TItem>
     /// <summary>
     /// Set to <c>false</c> to turn Excel-style cell range selection off. Ctrl or Cmd+C copies a
     /// range; paste and the fill handle write only to editable columns of a grid with
-    /// <c>Editing</c> on. Default: on. Needs the RangeSelection module.
+    /// <c>Editing</c> on. On a touch screen, press and hold a cell, then drag. The arrow keys collapse
+    /// the range onto the new active cell and Shift+Arrow extends it; ranges cover body rows only.
+    /// Default: on. Needs the RangeSelection module.
     /// </summary>
     [Parameter] public bool? RangeSelection { get; set; }
 
@@ -72,7 +74,10 @@ public class ApexGridEnterprise<TItem> : ApexGrid<TItem>
     /// <summary>The cell range selection changed (<c>apex-range-changed</c>), with live statistics.</summary>
     [Parameter] public EventCallback<GridRangeChangedEventArgs> OnRangeChanged { get; set; }
 
-    /// <summary>A group row was expanded or collapsed (<c>groupExpanded</c>).</summary>
+    /// <summary>
+    /// A group row was expanded or collapsed (<c>groupExpanded</c>), by a click or from the keyboard
+    /// (Enter, Space, ArrowRight / ArrowLeft or Alt+ArrowDown / Alt+ArrowUp on a group header).
+    /// </summary>
     [Parameter] public EventCallback<GridGroupExpandedEventArgs> OnGroupExpanded { get; set; }
 
     /// <summary>A context menu item from <see cref="GridContextMenuConfiguration.Items"/> was chosen.</summary>

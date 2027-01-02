@@ -83,10 +83,25 @@ No other setup is needed: the grid's JavaScript and styles are served automatica
 - **Editing a row in place needs `RefreshAsync()`.** The grid redraws when `Data` is reassigned
   or its row count changes. Changing a property on a row already in the list does neither, so
   call `await grid.RefreshAsync()` to show the edit.
-- **Set `RowIdKey` when rows have an id.** Every change to `Data` reaches the grid as new
-  objects, so the grid cannot tell a reloaded row from a new one. `RowIdKey="id"` (the
-  camelCase field name) keeps row pins and a manual row order across data changes, and makes
-  `GetStateAsync` capture selected and expanded rows by id instead of by position.
+- **Set `RowIdKey` when rows have an id.** Every change to `Data`, and every `RefreshAsync()`,
+  reaches the grid as new objects, so the grid cannot tell a reloaded row from a new one.
+  `RowIdKey="id"` (the camelCase field name) keeps row pins, a manual row order, the selection
+  and the expanded rows across data changes, and makes `GetStateAsync` capture selected and
+  expanded rows by id instead of by position.
+- **The selection and the expanded rows follow the data.** From 1.4.0 (apex-grid 5.4.0) each
+  push of `Data` carries them onto the new records. With `RowIdKey`, a selected or expanded row
+  whose id is still in the list stays selected and open (detail panels and tree parents alike),
+  so a `RefreshAsync()` or a reload that returns new objects for the same records keeps what the
+  user picked. A row that is gone, such as one your code removed from `Data`, is deselected and
+  closed and reported once: `OnRowSelected` lists it in `Removed`, with an empty `Added` and the
+  rows still selected in `Selected`, and for a detail panel `OnRowExpanded` lists it in
+  `Removed`, with the rows still open in `Expanded`. No `OnRowSelecting` or `OnRowExpanding`
+  comes first, since there is nothing to cancel. Without `RowIdKey` every pushed row is a new
+  record, so each `Data` change or `RefreshAsync()` clears the whole selection, closes every
+  detail panel and reports all of them that way. `SetStateAsync` looks up saved selected and
+  expanded rows in the rows the grid holds when it is called, and drops the ones it cannot find.
+  Call it once the grid has the rows, that is after the render that pushes the new `Data`, not
+  in the same handler that assigns `Data`.
 - **Body rows are recycled.** From 1.2.0 (apex-grid 4.0) a scroll, sort or filter re-binds the
   rendered row elements, and their cells, to the records now in view instead of building new ones,
   so a row element can show another record later. Set `RowRecycling="false"` (rendered as
@@ -128,6 +143,26 @@ No other setup is needed: the grid's JavaScript and styles are served automatica
 | `Chart` | Chart type, size and ApexCharts options for a `Chart` column (see [Chart columns](#chart-columns)). |
 | `AdditionalConfig` | Escape hatch (`[JsonExtensionData]`) for JSON options not modeled above. Function-typed options (templates, formatters) cannot be sent. |
 
+A `Progress` column takes apex-grid's `progress` option (apex-grid 5.3 and later, so from 1.4.0)
+through `AdditionalConfig`:
+
+```csharp
+new GridColumn<Project>
+{
+    Key = "health",
+    Type = GridDataType.Progress,
+    AdditionalConfig = new()
+    {
+        ["progress"] = JsonSerializer.SerializeToElement(new { tiers = new { good = 90, watch = 50 } }),
+    },
+}
+```
+
+`tiers` is `true` (the default tiers: good from 80 percent, watch from 65, risk below),
+`{ good, watch }` (your own lower bounds, in percent; a bound left out keeps its default) or
+`false` (every bar takes one untiered fill, `--ag-progress-fill`). The `label` function and the
+function form of `tiers` cannot cross the interop.
+
 ## Features
 
 ### Sorting, filtering, pagination
@@ -142,6 +177,23 @@ No other setup is needed: the grid's JavaScript and styles are served automatica
 Drive them programmatically: `SortAsync`, `ClearSortAsync`, `FilterAsync`, `ClearFilterAsync`,
 `SetQuickFilterAsync`, `GotoPageAsync`, `NextPageAsync`/`PreviousPageAsync`,
 `FirstPageAsync`/`LastPageAsync`, `SetPageSizeAsync`.
+
+`SortAsync` adds to the current sort: each column it names takes the new direction (`None`
+clears it), other sorted columns stay sorted, and a column not sorted yet comes after them, so
+it orders only their ties. To replace the sort, call `ClearSortAsync()` first (the rows then
+animate twice), or pass the whole sort to `SetStateAsync`, which replaces it and applies
+without motion:
+
+```csharp
+await grid.SetStateAsync(new
+{
+    sort = new[] { new GridSortExpression { Key = "name", Direction = SortingDirection.Descending } },
+});
+```
+
+From 1.4.0 (apex-grid 5.2 and later) `SortAsync` and `ClearSortAsync` animate the rows to their
+new order, as a header click does (not when the user prefers reduced motion). Neither raises
+`OnSorting` or `OnSorted`.
 
 `Paginator = PaginatorLayout.Compact` on `PaginationConfiguration` always draws the narrow
 paginator (summary, previous, "page / count", next). The default, `Full`, adds the page size
@@ -208,6 +260,18 @@ var result = await grid.ApplyEditsAsync(edits);   // reaches rows on other pages
 `PinColumnAsync` / `UnpinColumnAsync` / `MoveColumnAsync` / `UpdateColumnsAsync`; set
 `ColumnReordering="true"` for drag reordering. Rows: `PinRowAsync` / `UnpinRowAsync` /
 `GetPinnedRowsAsync` (with `RowPinning`), and `MoveRowAsync` (with `RowReordering`).
+
+### Keyboard and touch
+
+- Alt+ArrowDown and Alt+ArrowUp expand and collapse the active row (a row with a detail panel,
+  or a tree parent). The plain arrows keep moving between cells, and Space selects the row.
+- The checkbox and chevron columns are not tab stops: one Tab from the active cell leaves the
+  grid (a control in an open detail panel comes first), and Shift+Tab comes back to the cell.
+- The arrow keys reach pinned rows (top band, body, bottom band) and an open detail panel, which
+  is a stop of its own; Enter or F2 on the panel moves into its first control.
+- On a touch screen, press and hold for about a third of a second before a finger drags a
+  reorderable header (`ColumnReordering`) or a row in whole-row mode (`RowReordering` with
+  `Handle = false`). A quick swipe still scrolls, and column resize handles drag at once.
 
 ### Tree data
 
@@ -368,7 +432,8 @@ dotnet add package Blazor-ApexGrid-Enterprise
 Its `ApexGridEnterprise<TItem>` component extends `ApexGrid<TItem>`, so everything above works
 on it unchanged. It depends on this package and reuses its apex-grid core, so community and
 enterprise grids can share a page with one copy of the core. ApexGrid Enterprise is a commercial
-product (Premium plan and above; without a license key it renders a trial watermark). See
+product (Premium plan and above; until a Premium or higher key is set it renders a trial
+watermark). See
 [the Blazor-ApexGrid-Enterprise README](https://github.com/apexcharts/Blazor-ApexGrid/blob/main/src/Blazor-ApexGrid-Enterprise/README.md).
 
 ## Live demo
@@ -394,9 +459,11 @@ builder.Services.AddApexGrid(options =>
 
 Without a key, a grid on a production host (never localhost) logs one console line pointing at
 the Community key, free for individuals and small organizations:
-<https://apexcharts.com/community-key/>. Any license key silences it. The key is page-wide, so
-Blazor-ApexGrid-Enterprise grids read the same one (and a key set with `AddApexGridEnterprise`
-covers the community grids too).
+<https://apexcharts.com/community-key/>. It also says that from the next major version of
+apex-grid a keyless production page shows a small ApexCharts badge, which any license key, a
+free Community key included, removes. Any license key silences the line. The key is page-wide,
+so Blazor-ApexGrid-Enterprise grids read the same one (and a key set with
+`AddApexGridEnterprise` covers the community grids too).
 
 ## License
 

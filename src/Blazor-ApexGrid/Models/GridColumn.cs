@@ -38,7 +38,8 @@ public class GridColumnChartConfiguration
 
 /// <summary>
 /// A column definition for <see cref="Components.ApexGrid{TItem}"/>. Mirrors the core
-/// <c>ColumnConfiguration</c> (apex-grid 3.3). <typeparamref name="TItem"/> is the row type; use
+/// <c>ColumnConfiguration</c> (options not modelled here go through
+/// <see cref="AdditionalConfig"/>). <typeparamref name="TItem"/> is the row type; use
 /// <see cref="Key"/> to bind the column to a property (by its serialized/camelCase name).
 /// </summary>
 /// <typeparam name="TItem">The row data type.</typeparam>
